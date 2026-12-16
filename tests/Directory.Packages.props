@@ -9,11 +9,11 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="Soenneker.Utils.AutoBogus" Version="4.0.844" />
-    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
-    <PackageVersion Include="TUnit" Version="1.90.6" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
+    <PackageVersion Include="TUnit" Version="1.92.1" />
   </ItemGroup>
   <ItemGroup>
     <GlobalPackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
-    <GlobalPackageReference Include="StyleCopPlus" Version="3.4.1" />
+    <GlobalPackageReference Include="StyleCopPlus" Version="3.4.4" />
   </ItemGroup>
 </Project>
