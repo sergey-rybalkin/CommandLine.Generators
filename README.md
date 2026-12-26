@@ -29,7 +29,7 @@ Based on that information, it generates a second partial class implementation wi
 - `static partial void OnCommandDefined(Command cmd);` partial method that can be implemented by the user to customize the generated `Command` instance, for example by adding subcommands or custom validators.
 - `static partial void OnCommandCreated(<ClassName> handler, ParseResult pr);` partial method that can be implemented by the user to customize the created command handler instance, for example by performing additional initialization based on the parse result or using dependency injection container to initialize its properties.
 
-When the handler class declares either an `int Execute()` method or a `Task<int> ExecuteAsync(CancellationToken)` method, the generator also wires it into the produced `Command` via `SetAction(...)` so the handler is invoked when the command is run. If a `setupHandler` delegate is passed to `AddCommandsFromAssembly`/`GetCommandDefinition`, it is invoked with the handler instance before `Execute`/`ExecuteAsync`, providing a single extension point for cross-cutting logic (such as dependency injection or logging) that applies to all handlers without implementing `OnCommandCreated` on each one.
+When the handler class declares either an `int Execute()` method or a `Task<int> ExecuteAsync(CancellationToken)` method, the generator also wires it into the produced `Command` via `SetAction(...)` so the handler is invoked when the command is run. The handler's return value becomes the command's exit code. If a `setupHandler` delegate is passed to `AddCommandsFromAssembly`/`GetCommandDefinition`, it is invoked with the handler instance before `Execute`/`ExecuteAsync`, providing a single extension point for cross-cutting logic (such as dependency injection or logging) that applies to all handlers without implementing `OnCommandCreated` on each one.
 
 Also, the generator emits helper registration method for all matching classes in the target project as an extension method for `RootCommand` class. It accepts an optional action that is forwarded to every command.
 ```csharp
@@ -131,7 +131,7 @@ partial class ServeCommand
             ServeCommand cmd = FromParseResult(parseResult);
             if (setupHandler is not null)
                 setupHandler(cmd);
-            cmd.Execute();
+            return cmd.Execute();
         });
 
         OnCommandDefined(retVal);

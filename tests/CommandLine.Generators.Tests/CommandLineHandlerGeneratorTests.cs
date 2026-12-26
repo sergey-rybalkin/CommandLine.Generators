@@ -1,5 +1,9 @@
+using System.CommandLine;
+using System.Reflection;
+using System.Runtime.Loader;
 using CommandLine.Generators.Tests.Infrastructure;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Emit;
 using GeneratorRunResult = CommandLine.Generators.Tests.Infrastructure.GeneratorRunResult;
 
 namespace CommandLine.Generators.Tests;
@@ -73,8 +77,49 @@ public sealed class CommandLineHandlerGeneratorTests
 
         GeneratorRunResult result = GeneratorTestHost.Run(source);
 
-        result.GetHandlerSource().ShouldContain($"{Constants.ExecuteMethodName}()");
+        result.GetHandlerSource().ShouldContain($"return cmd.{Constants.ExecuteMethodName}();");
         result.GeneratorDiagnostics.ShouldNotContain(d => d.Id == "CMDGEN001");
+    }
+
+    [Test]
+    public void Returns_sync_execute_exit_code_when_command_is_invoked()
+    {
+        const string source = """
+            using CommandLine.Generators;
+
+            namespace Sample;
+
+            [Command("fail", "")]
+            public partial class FailCommand
+            {
+                public FailCommand() { }
+                public int Execute() => 42;
+            }
+            """;
+
+        GeneratorRunResult result = GeneratorTestHost.Run(source);
+        using MemoryStream stream = new();
+        EmitResult emit = result.OutputCompilation.Emit(stream);
+        emit.Success.ShouldBeTrue(string.Join(Environment.NewLine, emit.Diagnostics));
+        stream.Position = 0;
+
+        AssemblyLoadContext context = new("SyncExecuteExitCode", isCollectible: true);
+        try
+        {
+            Assembly assembly = context.LoadFromStream(stream);
+            Type handler = assembly.GetType("Sample.FailCommand", throwOnError: true)!;
+            MethodInfo getDefinition = handler.GetMethod(Constants.GetDefinitionMethodName)!;
+            RootCommand root = new();
+            root.Add((Command)getDefinition.Invoke(null, [null])!);
+
+            int exitCode = root.Parse("fail").Invoke();
+
+            exitCode.ShouldBe(42);
+        }
+        finally
+        {
+            context.Unload();
+        }
     }
 
     [Test]

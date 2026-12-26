@@ -56,7 +56,8 @@ internal static class GeneratorTestHost
         return new GeneratorRunResult(
             generatedSources,
             diagnostics,
-            outputDiagnostics);
+            outputDiagnostics,
+            outputCompilation);
     }
 
     private static ImmutableArray<MetadataReference> BuildReferences()
@@ -110,10 +111,12 @@ internal static class GeneratorTestHost
 /// <param name="GeneratedSources">Map of hint name to generated source text.</param>
 /// <param name="GeneratorDiagnostics">Diagnostics reported by the generator itself.</param>
 /// <param name="CompilationDiagnostics">Diagnostics from re-compiling the augmented compilation.</param>
+/// <param name="OutputCompilation">Compilation containing the generated sources.</param>
 internal sealed record GeneratorRunResult(
     Dictionary<string, string> GeneratedSources,
     ImmutableArray<Diagnostic> GeneratorDiagnostics,
-    ImmutableArray<Diagnostic> CompilationDiagnostics)
+    ImmutableArray<Diagnostic> CompilationDiagnostics,
+    Compilation OutputCompilation)
 {
     /// <summary>
     /// Gets the first generated command handler source code.

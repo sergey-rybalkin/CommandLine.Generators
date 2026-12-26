@@ -33,7 +33,7 @@ public sealed class CommandLineHandlerGeneratorInheritanceTests
 
         result.GetHandlerSource()
             .ShouldContain($"cmd = {Constants.FromParseResultMethodName}(parseResult);");
-        result.GetHandlerSource().ShouldContain("cmd.Execute();");
+        result.GetHandlerSource().ShouldContain("return cmd.Execute();");
         result.GeneratorDiagnostics.ShouldNotContain(d => d.Id == Diagnostics.MissingExecuteMethodId);
         EnsureNoErrors(result);
     }

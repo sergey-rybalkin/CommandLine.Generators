@@ -120,7 +120,7 @@ internal static class HandlerEmitter
         if (model.HasAsyncExecute)
             code.AppendLine($"return cmd.{Constants.ExecuteAsyncMethodName}(ct);");
         else
-            code.AppendLine($"cmd.{Constants.ExecuteMethodName}();");
+            code.AppendLine($"return cmd.{Constants.ExecuteMethodName}();");
 
         code.EndBlock("});");
     }
